@@ -312,6 +312,65 @@
         .fade-enter-active, .fade-leave-active { transition: opacity 0.5s ease; }
         .fade-enter-from, .fade-leave-to { opacity: 0; }
 
+
+        /* --- v4 使用者引導與估算區間 --- */
+        .guide-box {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-left: 4px solid var(--brand-blue);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 22px;
+            font-size: 0.86rem;
+            color: var(--text-sub);
+            line-height: 1.65;
+        }
+        .guide-box strong { color: var(--brand-dark); }
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 16px;
+        }
+        .scenario-card {
+            background: rgba(255,255,255,0.78);
+            border: 1px solid #E8D5B5;
+            border-radius: 10px;
+            padding: 10px 6px;
+            text-align: center;
+        }
+        .scenario-title {
+            font-size: 0.72rem;
+            color: #8D6E63;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+        .scenario-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.18rem;
+            font-weight: 700;
+            color: var(--brand-dark);
+        }
+        .estimate-note {
+            margin-top: 10px;
+            font-size: 0.76rem;
+            color: #8D6E63;
+            line-height: 1.55;
+        }
+        .risk-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #FFF7ED;
+            color: #9A3412;
+            border: 1px solid #FED7AA;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
         @media print {
             .btn-line, .btn-restore, .reset-btn, .site-footer { display: none !important; }
             body { background: white; padding: 0; }
@@ -507,6 +566,23 @@
                         <i class="fas fa-sync-alt"></i> 恢復
                     </button>
                 </div>
+                <div class="scenario-grid">
+                    <div class="scenario-card">
+                        <div class="scenario-title">保守抓</div>
+                        <div class="scenario-value"><span id="estLow">0</span> 坪</div>
+                    </div>
+                    <div class="scenario-card">
+                        <div class="scenario-title">系統中位</div>
+                        <div class="scenario-value"><span id="estMid">0</span> 坪</div>
+                    </div>
+                    <div class="scenario-card">
+                        <div class="scenario-title">樂觀抓</div>
+                        <div class="scenario-value"><span id="estHigh">0</span> 坪</div>
+                    </div>
+                </div>
+                <div class="estimate-note" id="estimateNote">
+                    估算區間用來先判斷開發方向；建築師排圖後，請直接把實際銷坪填入上方欄位校正。
+                </div>
             </div>
         </div>
 
@@ -550,8 +626,8 @@
                     <li><strong>建蔽率 (BCR)</strong>：決定單層最大面積 (胖瘦)。</li>
                     <li><strong>容積率 (FAR)</strong>：決定總樓地板面積 (高矮)。</li>
                     <li><strong>完整度修正</strong>：針對地形不方正或法規退縮造成之損耗。</li>
-                    <li><strong>透天估算</strong>：地坪 × 建蔽率 × 樓層 × 附屬係數 × 完整度。</li>
-                    <li><strong>大樓估算</strong>：地坪 × (法定+獎勵) × 1.45 (公設)。</li>
+                    <li><strong>透天估算</strong>：先取「建蔽率×樓層」與「容積率」較小者，再乘附屬係數與完整度，避免單純加樓層導致高估。</li>
+                    <li><strong>大樓估算</strong>：地坪 ×（法定容積＋獎勵＋移轉）× 銷坪係數；係數越高，越偏樂觀。</li>
                 </ul>
             </div>
 
@@ -722,7 +798,13 @@
         barBase: document.getElementById('barBase'),
         barBonus: document.getElementById('barBonus'),
         barTransfer: document.getElementById('barTransfer'),
-        txtTotalVol: document.getElementById('txtTotalVol')
+        txtTotalVol: document.getElementById('txtTotalVol'),
+
+        // v4 scenario outputs
+        estLow: document.getElementById('estLow'),
+        estMid: document.getElementById('estMid'),
+        estHigh: document.getElementById('estHigh'),
+        estimateNote: document.getElementById('estimateNote')
     };
 
     let calculatedArea = 0;
@@ -763,32 +845,31 @@
 
         let type = ui.type.value;
         let bcr = parseFloat(ui.bcr.value) || 0;
-        
+        let base = parseFloat(ui.baseFAR.value) || 0;
+
         // 顯示最大單層面積
         let maxFootprint = ping * (bcr / 100);
         ui.txtMaxFootprint.innerText = maxFootprint.toFixed(1);
 
         let estArea = 0;
-        let baseVolArea = 0;
+        let note = '';
 
         if (type === 'da-lou') {
-            let base = parseFloat(ui.baseFAR.value) || 0;
             let bonus = parseFloat(ui.bonusFAR.value) || 0;
             let trans = parseFloat(ui.transferFAR.value) || 0;
             let factor = parseFloat(ui.effFactor.value) || 1.45;
 
             let totalVolPercent = base + bonus + trans;
-            
+
             let total = totalVolPercent || 1;
             ui.barBase.style.width = (base / total * 100) + "%";
             ui.barBonus.style.width = (bonus / total * 100) + "%";
             ui.barTransfer.style.width = (trans / total * 100) + "%";
             ui.txtTotalVol.innerText = "總核定容積: " + totalVolPercent + "%";
 
-            baseVolArea = ping * (base / 100); 
             let totalVolArea = ping * (totalVolPercent / 100);
-            
             estArea = totalVolArea * factor;
+            note = `大樓估算採「容積樓地板 × 銷坪係數」。若基地狹長、車道/核心筒效率差，建議把銷坪係數降到 1.30~1.40；若含車位或附屬坪數較多，才可往 1.50 以上測。`;
 
         } else {
             let floors = parseFloat(ui.floors.value) || 0;
@@ -798,20 +879,39 @@
             ui.barBase.style.width = "100%";
             ui.barBonus.style.width = "0%";
             ui.barTransfer.style.width = "0%";
-            ui.txtTotalVol.innerText = "透天依建蔽率與樓層計算";
 
-            baseVolArea = (maxFootprint * floors) * (shapeEff / 100); 
-            estArea = baseVolArea * factor;
+            let footprintBasedArea = maxFootprint * floors;
+            let legalFarCapArea = ping * (base / 100);
+            let controlledBaseArea = Math.min(footprintBasedArea, legalFarCapArea || footprintBasedArea);
+            let controlledBy = (legalFarCapArea > 0 && footprintBasedArea > legalFarCapArea) ? "容積率" : "建蔽率與樓層";
+
+            ui.txtTotalVol.innerText = `透天控制因子：${controlledBy}`;
+            estArea = controlledBaseArea * factor * (shapeEff / 100);
+
+            note = `透天估算已改為保守邏輯：先比對「建蔽率×樓層」與「容積率」何者較小，再乘附屬係數與完整度。這樣比單純用建蔽率×樓層更不容易高估。`;
         }
 
         calculatedArea = estArea;
         ui.sysEstVal.innerText = estArea.toFixed(1);
-        
+        updateScenarioRange(note);
+
         if(parseFloat(ui.outSaleArea.value) === 0 || isNaN(parseFloat(ui.outSaleArea.value))) {
             ui.outSaleArea.value = estArea.toFixed(1);
         }
-        
+
         updateKPI();
+    }
+
+    function updateScenarioRange(note) {
+        let low = calculatedArea * 0.92;
+        let mid = calculatedArea;
+        let high = calculatedArea * 1.08;
+        if (ui.estLow) ui.estLow.innerText = low.toFixed(1);
+        if (ui.estMid) ui.estMid.innerText = mid.toFixed(1);
+        if (ui.estHigh) ui.estHigh.innerText = high.toFixed(1);
+        if (ui.estimateNote) {
+            ui.estimateNote.innerHTML = `${note}<br><span class="risk-pill"><i class="fas fa-ruler-combined"></i> 建築師排圖前建議抓 ±8%~15% 誤差</span>`;
+        }
     }
 
     function updateKPI() {
@@ -822,19 +922,24 @@
         ui.valEff.innerText = eff.toFixed(2);
 
         let type = ui.type.value;
-        let statArea = 0;
-        
+        let baselineSaleArea = 0;
+
         if (type === 'da-lou') {
             let base = parseFloat(ui.baseFAR.value) || 0;
-            statArea = ping * (base / 100);
+            let factor = parseFloat(ui.effFactor.value) || 1.45;
+            baselineSaleArea = ping * (base / 100) * factor; // 同樣用銷坪口徑，比較才公平
         } else {
             let bcr = parseFloat(ui.bcr.value) || 0;
+            let base = parseFloat(ui.baseFAR.value) || 0;
             let floors = parseFloat(ui.floors.value) || 0;
             let shapeEff = parseFloat(ui.shapeEff.value) || 100;
-            statArea = ping * (bcr/100) * floors * (shapeEff / 100);
+            let maxFootprint = ping * (bcr/100);
+            let footprintBasedArea = maxFootprint * floors;
+            let legalFarCapArea = ping * (base/100);
+            baselineSaleArea = Math.min(footprintBasedArea, legalFarCapArea || footprintBasedArea) * (shapeEff / 100);
         }
 
-        let added = realArea - statArea;
+        let added = realArea - baselineSaleArea;
         ui.valAddOn.innerText = (added > 0 ? "+" : "") + added.toFixed(1) + " 坪";
     }
 
@@ -847,7 +952,8 @@
                   `📍 基地資訊：\n` +
                   `• 面積：${area} 坪\n` +
                   `• 規劃：${type}\n` +
-                  `• 預估銷坪：${saleArea} 坪\n\n` +
+                  `• 預估銷坪：${saleArea} 坪\n` +
+                  `• 系統估算區間：${ui.estLow ? ui.estLow.innerText : "-"} ~ ${ui.estHigh ? ui.estHigh.innerText : "-"} 坪\n\n` +
                   `客戶想了解：\n` +
                   `1. 預估營建成本\n` +
                   `2. 稅後淨利試算\n` +
