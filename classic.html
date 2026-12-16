@@ -1,0 +1,979 @@
+﻿<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宏國地政|易丞地政 - 土地開發價值試算 (SSO Edition)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* =========================================
+           STYLE LOCKING: 樣式區完全保留，未做任何更動
+           ========================================= */
+        :root {
+            --primary-bg: #F5F7FA;
+            --card-bg: #FFFFFF;
+            --text-main: #2C3E50;
+            --text-sub: #606F7B;
+            --brand-dark: #1A252F;
+            --brand-gold: #C5A065;
+            --brand-gold-light: #E8D5B5;
+            --brand-blue: #2980B9;
+            --shadow-soft: 0 15px 35px rgba(26, 37, 47, 0.08);
+            --radius: 16px;
+            --line-green: #06C755;
+            --line-green-hover: #05b34c;
+        }
+
+        * { box-sizing: border-box; outline: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+        input, textarea { -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text; user-select: text; }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: var(--primary-bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* --- Header --- */
+        .header {
+            background: linear-gradient(135deg, #1A252F 0%, #2C3E50 100%);
+            color: white;
+            padding: 45px 20px 80px;
+            text-align: center;
+            position: relative;
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 10px;
+            background: linear-gradient(to right, var(--brand-gold), #F0E1C7, var(--brand-gold));
+            opacity: 0.8;
+        }
+
+        .logo-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+        .logo-bar img {
+            height: 60px;
+            background: rgba(255,255,255,0.95);
+            padding: 6px 12px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: transform 0.3s;
+        }
+        .logo-bar img:hover { transform: translateY(-3px); }
+
+        .header h1 { margin: 0; text-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+        .brand-prefix {
+            display: block;
+            font-size: 1.1rem;
+            color: var(--brand-gold);
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+        .brand-name-cn {
+            display: block;
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+        .brand-name-en {
+            font-family: 'Playfair Display', serif;
+            font-size: 0.95rem;
+            color: #BDC3C7;
+            letter-spacing: 1px;
+            opacity: 0.8;
+        }
+
+        /* --- Main Layout --- */
+        .container {
+            max-width: 1100px;
+            margin: -50px auto 40px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            position: relative;
+            z-index: 10;
+            flex-grow: 1;
+        }
+        @media(min-width: 900px) {
+            .container { 
+                grid-template-columns: 420px 1fr; 
+                align-items: start;
+            }
+        }
+
+        /* --- Cards --- */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 35px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(255,255,255,0.5);
+            height: fit-content;
+        }
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--brand-dark);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #F0F0F0;
+        }
+        .card-title span i { color: var(--brand-blue); margin-right: 10px; }
+
+        /* --- Inputs --- */
+        .input-group { margin-bottom: 20px; }
+        .label {
+            display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-sub);
+            margin-bottom: 8px; letter-spacing: 0.5px;
+        }
+        .input {
+            width: 100%; padding: 12px 15px;
+            border: 1px solid #E2E8F0; border-radius: 8px;
+            font-size: 1rem; text-align: right;
+            font-family: 'Playfair Display', 'Noto Sans TC';
+            background: #FAFBFC; transition: all 0.3s;
+            color: var(--brand-dark);
+            font-weight: 500;
+        }
+        .input:focus {
+            border-color: var(--brand-blue); background: #FFF;
+            box-shadow: 0 0 0 3px rgba(41, 128, 185, 0.1);
+        }
+        .input-readonly { background: #F1F5F9; color: #94A3B8; border-color: transparent; cursor: default; }
+        select.input { text-align: left; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232980B9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 15px center; background-size: 16px; padding-right: 40px; }
+
+        .input-row { display: flex; gap: 15px; align-items: flex-end; margin-bottom: 20px; }
+        .input-col { flex: 1; }
+
+        /* --- Calc Sections --- */
+        .calc-section {
+            background: #F8FAFC; padding: 20px; border-radius: 12px; margin-bottom: 25px; border: 1px solid #EEF2F6;
+        }
+        .calc-section-title { 
+            font-size: 0.9rem; font-weight: 700; color: var(--brand-dark); 
+            margin-bottom: 15px; display: flex; align-items: center; 
+        }
+        .calc-section-title i { color: var(--brand-gold); margin-right: 8px; }
+
+        /* --- New Shape Factor Input Style --- */
+        .shape-input-container {
+            background: #FFF;
+            border: 1px dashed var(--brand-blue);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        /* --- Highlight Box --- */
+        .highlight-box {
+            background: linear-gradient(135deg, #FFFEFB 0%, #FFF5E6 100%);
+            border: 1px solid var(--brand-gold-light);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 25px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(197, 160, 101, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .highlight-box::before {
+            content: '\f201';
+            font-family: "Font Awesome 6 Free"; font-weight: 900;
+            position: absolute; top: -10px; right: 10px;
+            font-size: 5rem; color: var(--brand-gold); opacity: 0.05;
+            transform: rotate(-15deg);
+        }
+        .highlight-box label { color: var(--brand-gold); font-size: 0.9rem; font-weight: 700; letter-spacing: 1px; display: block; margin-bottom: 5px;}
+        .big-input {
+            width: 100%; border: none; background: transparent;
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem; font-weight: 700; color: var(--brand-dark);
+            text-align: center; margin: 5px 0; outline: none;
+            border-bottom: 2px dashed #E0E0E0; padding-bottom: 0;
+            transition: border 0.3s;
+        }
+        .big-input:focus { border-bottom: 2px solid var(--brand-gold); }
+        
+        .reset-btn { color: #999; transition: color 0.3s; }
+        .reset-btn:hover { color: var(--brand-blue); }
+
+        .btn-restore {
+            font-size: 0.8rem; color: var(--brand-blue); background: rgba(41, 128, 185, 0.1);
+            border: none; padding: 4px 10px; border-radius: 20px; cursor: pointer; margin-left: 8px;
+            transition: all 0.2s;
+        }
+        .btn-restore:hover { background: var(--brand-blue); color: white; }
+
+        /* --- Analysis & Visuals --- */
+        .bar-container { margin: 10px 0 30px; }
+        .bar-label { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 10px; color: var(--text-sub); font-weight: 500; }
+        .progress-bg { height: 12px; background: #EDF2F7; border-radius: 6px; overflow: hidden; display:flex; }
+        .progress-seg { height: 100%; transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+        .legend { display: flex; gap: 15px; margin-top: 12px; font-size: 0.8rem; color: #94A3B8; }
+        .legend span { display: flex; align-items: center; }
+        .legend i { font-size: 0.6rem; margin-right: 6px; }
+
+        .eff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; }
+        .eff-item {
+            background: #FFFFFF; padding: 20px; border-radius: 12px; text-align: center;
+            border: 1px solid #EEF2F6; box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+        .eff-val { font-size: 1.8rem; font-weight: 700; color: var(--brand-dark); font-family: 'Playfair Display'; }
+        .eff-title { font-size: 0.85rem; color: var(--text-sub); margin-top: 5px; }
+
+        /* --- Integrated CTA & Disclaimer --- */
+        .right-card-footer {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px dashed #EEF2F6;
+        }
+        
+        .btn-line {
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            background: #06C755; color: white; width: 100%; padding: 16px;
+            border-radius: 12px; font-size: 1.05rem; font-weight: 700; text-decoration: none;
+            box-shadow: 0 8px 20px rgba(6, 199, 85, 0.2); transition: all 0.3s ease; border: none; cursor: pointer;
+            margin-bottom: 20px;
+        }
+        .btn-line:hover { background: #05B34C; transform: translateY(-2px); box-shadow: 0 12px 25px rgba(6, 199, 85, 0.35); }
+        
+        .disclaimer-box {
+            background: #FFFBF2;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 0.8rem;
+            color: #8D6E63;
+            line-height: 1.6;
+            display: flex; gap: 12px; align-items: flex-start;
+        }
+        .disclaimer-box i { color: #F59E0B; margin-top: 3px; font-size: 1rem; }
+
+        /* --- Footer --- */
+        .site-footer {
+            background: #1A252F;
+            color: #ECF0F1;
+            padding: 40px 20px;
+            margin-top: auto;
+            text-align: center;
+            border-top: 4px solid var(--brand-gold);
+        }
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+        .btn-social {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 10px 20px; border-radius: 50px;
+            font-size: 0.9rem; text-decoration: none;
+            color: #1A252F; background: white;
+            font-weight: 600; transition: all 0.3s;
+        }
+        .btn-social:hover { transform: translateY(-3px); background: var(--brand-gold); color: white; }
+        .btn-social i { font-size: 1.1rem; }
+        .copyright {
+            font-size: 0.75rem;
+            color: #7F8C8D;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* --- SSO 門禁系統專用動畫與樣式 --- */
+        .btn-line-solid { background-color: var(--line-green); color: white; transition: background-color 0.3s; border: none; }
+        .btn-line-solid:hover { background-color: var(--line-green-hover); }
+        .fade-enter-active, .fade-leave-active { transition: opacity 0.5s ease; }
+        .fade-enter-from, .fade-leave-to { opacity: 0; }
+
+
+        /* --- v4 使用者引導與估算區間 --- */
+        .guide-box {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-left: 4px solid var(--brand-blue);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 22px;
+            font-size: 0.86rem;
+            color: var(--text-sub);
+            line-height: 1.65;
+        }
+        .guide-box strong { color: var(--brand-dark); }
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 16px;
+        }
+        .scenario-card {
+            background: rgba(255,255,255,0.78);
+            border: 1px solid #E8D5B5;
+            border-radius: 10px;
+            padding: 10px 6px;
+            text-align: center;
+        }
+        .scenario-title {
+            font-size: 0.72rem;
+            color: #8D6E63;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+        .scenario-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.18rem;
+            font-weight: 700;
+            color: var(--brand-dark);
+        }
+        .estimate-note {
+            margin-top: 10px;
+            font-size: 0.76rem;
+            color: #8D6E63;
+            line-height: 1.55;
+        }
+        .risk-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #FFF7ED;
+            color: #9A3412;
+            border: 1px solid #FED7AA;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        @media print {
+            .btn-line, .btn-restore, .reset-btn, .site-footer { display: none !important; }
+            body { background: white; padding: 0; }
+            .container { margin-top: 0; }
+            .card { box-shadow: none; border: 1px solid #000; }
+            .header { background: white; color: black; padding: 20px; }
+            .logo-bar img { background: none; box-shadow: none; }
+            /* 列印時強制隱藏門禁，顯示內容 */
+            #nexus-auth-gate { display: none !important; }
+            #main-content { display: flex !important; }
+        }
+    </style>
+</head>
+<body oncontextmenu="return false">
+
+<div id="nexus-auth-gate" class="min-h-screen flex flex-col items-center justify-center p-5 text-white fixed inset-0 z-[9999]" style="display: flex; background: linear-gradient(135deg, #1A252F 0%, #2C3E50 100%);">
+    <div class="bg-white text-gray-800 rounded-2xl shadow-2xl p-6 w-full max-w-md text-center transform transition-all relative overflow-hidden">
+        <div class="absolute -top-10 -right-10 w-32 h-32 bg-[#C5A065] opacity-10 rounded-full blur-2xl"></div>
+        <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-[#C5A065] shadow-inner">
+            <i class="fas fa-shield-alt text-3xl text-[#C5A065]"></i>
+        </div>
+
+        <h2 class="text-2xl font-bold text-[#1A252F] mb-2" style="margin:10px 0;">土地開發價值試算</h2>
+        <p class="text-sm text-gray-500 mb-5 leading-relaxed">
+            本工具提供宏國地政｜易丞地政官方好友使用。<br>
+            請先完成 LINE 好友驗證，即可立即開啟試算。
+        </p>
+
+        <div id="auth-error-msg" class="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 font-bold flex items-start gap-2 text-left" style="display: none;">
+            <i class="fas fa-circle-info mt-0.5 text-amber-600"></i>
+            <span id="auth-error-text"></span>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-left mb-4">
+            <div class="text-sm font-black text-[#1A252F] mb-3 flex items-center gap-2">
+                <i class="fab fa-line text-[#06C755] text-lg"></i>
+                第一次使用請照這 2 步驟
+            </div>
+            <ol class="text-xs text-slate-600 font-bold leading-6 list-decimal pl-5">
+                <li>先點「加入官方好友」，完成加入或解除封鎖。</li>
+                <li>回到本頁後，點「我已加入，立即使用」。</li>
+            </ol>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3">
+            <button onclick="openOfficialLine()" class="w-full rounded-xl py-4 flex items-center justify-center font-black text-base shadow-lg transform transition active:scale-95 hover:shadow-xl cursor-pointer" style="background:#06C755;color:white;border:none;">
+                <i class="fab fa-line text-2xl mr-2"></i> 加入官方好友
+            </button>
+
+            <button onclick="verifyAfterFriend()" class="w-full rounded-xl py-4 flex items-center justify-center font-black text-base shadow-lg transform transition active:scale-95 hover:shadow-xl cursor-pointer" style="background:#1A252F;color:white;border:none;">
+                <i class="fas fa-unlock-keyhole mr-2"></i> 我已加入，立即使用
+            </button>
+
+            <button onclick="loginWithLine()" class="w-full rounded-xl py-3 flex items-center justify-center font-bold text-sm cursor-pointer" style="background:#f8fafc;color:#475569;border:1px solid #e2e8f0;">
+                我本來就是好友，直接 LINE 授權
+            </button>
+        </div>
+
+        <details class="mt-4 text-left bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <summary class="cursor-pointer p-3 text-xs font-black text-slate-600 flex items-center justify-between">
+                <span><i class="fas fa-circle-question mr-1 text-[#C5A065]"></i> 加入後還是不能用？</span>
+            </summary>
+            <div class="px-3 pb-3 text-[11px] text-slate-500 leading-5 font-bold">
+                <p>1. 請確認 LINE 官方帳號不是封鎖狀態。</p>
+                <p>2. 加入好友後，請回到本頁點「我已加入，立即使用」。</p>
+                <p>3. 若仍失敗，請關閉此頁後重新開啟一次。</p>
+            </div>
+        </details>
+
+        <div class="text-[10px] text-gray-400 mt-4">
+            <i class="fas fa-lock mr-1"></i> 經由 LINE 安全授權驗證
+        </div>
+    </div>
+    <div class="mt-8 text-xs text-gray-400 opacity-60 tracking-widest">© 2026 宏國地政 | 易丞地政</div>
+</div>
+
+<div id="main-content" style="display: none; flex-direction: column; min-height: 100vh;">
+    
+    <div class="header">
+        <div class="logo-bar">
+            <img src="宏國地政封面.jpg" alt="宏國地政" onerror="this.style.display='none'">
+            <img src="易丞logo-01.jpg" alt="易丞地政士事務所" onerror="this.style.display='none'">
+        </div>
+        <h1>
+            <span class="brand-prefix">宏國地政｜易丞地政</span>
+            <span class="brand-name-cn">土地開發價值試算</span>
+            <span class="brand-name-en">Premium Land Efficiency Assessment System</span>
+        </h1>
+    </div>
+
+    <div class="container">
+        
+        <div class="card">
+            <div class="card-title">
+                <span><i class="fas fa-sliders-h"></i> 基地與容積設定</span>
+                <button onclick="reset()" class="reset-btn" style="background:none; border:none; cursor:pointer; font-size:0.85rem; display:flex; align-items:center;">
+                    <i class="fas fa-undo-alt" style="margin-right:6px;"></i> 重置
+                </button>
+            </div>
+            
+            <div class="input-row">
+                <div class="input-col">
+                    <label class="label">土地坪數</label>
+                    <input type="number" id="inPing" class="input" value="52" oninput="calc()">
+                </div>
+                <div class="input-col">
+                    <label class="label">換算 m²</label>
+                    <input type="text" id="outSqm" class="input input-readonly" readonly>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="label">開發產品類型</label>
+                <select id="inType" class="input" onchange="toggleType(); calc();">
+                    <option value="tou-tian">透天別墅 (建蔽率推算)</option>
+                    <option value="da-lou">大樓華廈 (容積率推算)</option>
+                </select>
+            </div>
+
+            <div class="calc-section">
+                <div class="calc-section-title"><i class="fas fa-gavel"></i> 法定參數設定</div>
+                <div class="input-row">
+                    <div class="input-col">
+                        <label class="label">建蔽率 %</label>
+                        <input type="number" id="inBCR" class="input" value="60" oninput="calc()">
+                    </div>
+                    <div class="input-col">
+                        <label class="label">容積率 %</label>
+                        <input type="number" id="inBaseFAR" class="input" value="180" oninput="calc()">
+                    </div>
+                </div>
+                <div class="input-group" style="text-align:right; margin-bottom:0;">
+                    <span style="font-size:0.85rem; color:var(--brand-blue); font-weight:600;">
+                        最大單層面積：<span id="txtMaxFootprint" style="font-family:'Playfair Display'; font-size:1.1rem;">0</span> 坪
+                    </span>
+                </div>
+            </div>
+
+            <div id="groupTouTian" class="calc-section">
+                <div class="calc-section-title"><i class="fas fa-home"></i> 透天規劃細節</div>
+                <div class="input-row">
+                    <div class="input-col">
+                        <label class="label">規劃樓層</label>
+                        <input type="number" id="inFloors" class="input" value="4" oninput="calc()">
+                    </div>
+                    <div class="input-col">
+                        <label class="label">附屬係數</label>
+                        <input type="number" id="inTouTianEff" class="input" value="1.00" step="0.05" oninput="calc()">
+                    </div>
+                </div>
+                
+                <div class="shape-input-container">
+                    <label class="label" style="color:var(--brand-blue);">
+                        <i class="fas fa-vector-square"></i> 土地完整度修正 %
+                    </label>
+                    <input type="number" id="inShapeEff" class="input" value="100" max="100" min="10" step="5" oninput="calc()">
+                    <div style="font-size:0.75rem; color:#606F7B; margin-top:8px; line-height:1.4;">
+                        <i class="fas fa-info-circle"></i> 修正說明：<br>
+                        • 100%：土地方正，無地形損耗。<br>
+                        • 85~95%：略有缺角、需退縮或非正矩形。<br>
+                        • 70~80%：畸零地、三角形或既成巷道影響。
+                    </div>
+                </div>
+
+                <p style="font-size:0.75rem; color:#999; margin-top:8px;">* 總坪數 = 地坪 × 建蔽 × 樓層 × 附屬係數 × 完整度。</p>
+            </div>
+
+            <div id="groupDaLou" class="calc-section" style="display:none;">
+                <div class="calc-section-title"><i class="fas fa-building"></i> 大樓容積堆疊</div>
+                <div class="input-row">
+                    <div class="input-col">
+                        <label class="label" style="color:var(--brand-gold);">+ 獎勵容積 %</label>
+                        <input type="number" id="inBonusFAR" class="input" value="20" placeholder="危老/都更" oninput="calc()">
+                    </div>
+                    <div class="input-col">
+                        <label class="label" style="color:var(--brand-gold);">+ 容積移轉 %</label>
+                        <input type="number" id="inTransferFAR" class="input" value="0" placeholder="公保地" oninput="calc()">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="label">銷坪係數</label>
+                    <input type="number" id="inEffFactor" class="input" value="1.45" step="0.05" oninput="calc()">
+                    <p style="font-size:0.75rem; color:#999; margin-top:8px;">* 係數 1.45~1.50 (含陽台/梯廳/機房)。若含車位坪數可設 1.6 以上。</p>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <label>★ 預估可銷售總建坪 (可手動修改)</label>
+                <input type="number" id="outSaleArea" class="big-input" value="0" oninput="updateKPI()">
+                <div style="margin-top:10px;">
+                    <span style="font-size:0.8rem; color:#94A3B8;">系統估算值：<span id="sysEstVal" style="font-weight:700; color:var(--brand-dark);">0</span> 坪</span>
+                    <button class="btn-restore" onclick="resetToEst()">
+                        <i class="fas fa-sync-alt"></i> 恢復
+                    </button>
+                </div>
+                <div class="scenario-grid">
+                    <div class="scenario-card">
+                        <div class="scenario-title">保守抓</div>
+                        <div class="scenario-value"><span id="estLow">0</span> 坪</div>
+                    </div>
+                    <div class="scenario-card">
+                        <div class="scenario-title">系統中位</div>
+                        <div class="scenario-value"><span id="estMid">0</span> 坪</div>
+                    </div>
+                    <div class="scenario-card">
+                        <div class="scenario-title">樂觀抓</div>
+                        <div class="scenario-value"><span id="estHigh">0</span> 坪</div>
+                    </div>
+                </div>
+                <div class="estimate-note" id="estimateNote">
+                    估算區間用來先判斷開發方向；建築師排圖後，請直接把實際銷坪填入上方欄位校正。
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span><i class="fas fa-chart-pie"></i> 開發效益分析</span>
+                <span style="font-size:0.85rem; color:var(--text-sub); font-weight:normal; font-family:'Playfair Display'; letter-spacing:1px;">Value Analysis</span>
+            </div>
+            
+            <div class="bar-container">
+                <div class="bar-label">
+                    <span>容積結構分析</span>
+                    <span id="txtTotalVol" style="color:var(--brand-blue); font-weight:700;">0%</span>
+                </div>
+                <div class="progress-bg">
+                    <div id="barBase" class="progress-seg" style="background:#BDC3C7; width:60%"></div>
+                    <div id="barBonus" class="progress-seg" style="background:var(--brand-gold); width:20%"></div>
+                    <div id="barTransfer" class="progress-seg" style="background:var(--brand-blue); width:20%"></div>
+                </div>
+                <div class="legend">
+                    <span><i class="fas fa-square" style="color:#BDC3C7;"></i> 法定</span>
+                    <span><i class="fas fa-square" style="color:var(--brand-gold);"></i> 獎勵</span>
+                    <span><i class="fas fa-square" style="color:var(--brand-blue);"></i> 移轉</span>
+                </div>
+            </div>
+
+            <div class="eff-grid">
+                <div class="eff-item">
+                    <div class="eff-val" id="valEff">0.0</div>
+                    <div class="eff-title">土地坪效 (倍)</div>
+                </div>
+                <div class="eff-item">
+                    <div class="eff-val" id="valAddOn" style="color:var(--brand-gold)">+0</div>
+                    <div class="eff-title">創造坪數</div>
+                </div>
+            </div>
+
+            <div style="margin-top:20px; border-bottom:1px solid #EEE; padding-bottom:20px;">
+                <label class="label" style="margin-bottom:10px;">參數設定說明</label>
+                <ul style="font-size:0.85rem; color:var(--text-sub); line-height:1.7; padding-left:20px; margin:0;">
+                    <li><strong>建蔽率 (BCR)</strong>：決定單層最大面積 (胖瘦)。</li>
+                    <li><strong>容積率 (FAR)</strong>：決定總樓地板面積 (高矮)。</li>
+                    <li><strong>完整度修正</strong>：針對地形不方正或法規退縮造成之損耗。</li>
+                    <li><strong>透天估算</strong>：先取「建蔽率×樓層」與「容積率」較小者，再乘附屬係數與完整度，避免單純加樓層導致高估。</li>
+                    <li><strong>大樓估算</strong>：地坪 ×（法定容積＋獎勵＋移轉）× 銷坪係數；係數越高，越偏樂觀。</li>
+                </ul>
+            </div>
+
+            <div class="right-card-footer">
+                <button class="btn-line" onclick="sendToLine()">
+                    <i class="fab fa-line" style="font-size:1.6rem;"></i>
+                    索取「稅後淨利」精算報告
+                </button>
+
+                <div class="disclaimer-box">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>
+                        <strong>免責聲明</strong><br>
+                        本試算結果僅依一般法規邏輯推算，未包含基地個別差異（如地形、指定建築線、地方自治條例等）之影響。實際開發效益請以開業建築師之詳細評估與簽證為準。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="site-footer">
+        <div class="social-links">
+            <a href="https://maps.app.goo.gl/qyKhdrKsG5QBo2BW8" target="_blank" class="btn-social">
+                <i class="fas fa-map-marker-alt" style="color:#EA4335;"></i> Google 地圖
+            </a>
+            <a href="https://www.facebook.com/062582589a/" target="_blank" class="btn-social">
+                <i class="fab fa-facebook" style="color:#1877F2;"></i> FB 粉絲專頁
+            </a>
+            <a href="https://line.me/ti/g2/aVklWxyLP1RtfstQsslGQOlP4KViuFI7PPucdQ?utm_source=invitation&utm_medium=link_copy&utm_campaign=default" target="_blank" class="btn-social">
+                <i class="fas fa-users" style="color:#E67E22;"></i> VIP 社群
+            </a>
+        </div>
+        <div class="copyright">
+            © 2026 宏國地政｜易丞地政 All Rights Reserved.
+        </div>
+    </footer>
+</div>
+
+<script>
+    // ==========================================
+    // 🛡️ Nexus SSO 企業級門禁系統邏輯｜LINE 好友門禁優化版
+    // ==========================================
+    const gasAuthUrl = "https://script.google.com/macros/s/AKfycbwiIbmZWvNkOZW1wPBSZT1b5MKcfeeU8LtfqOiPZE0gN0VPkxJDguhKmb6rTJnSWWBnCA/exec";
+    const officialLineUrl = "https://line.me/R/ti/p/@604gpqef";
+    const authStorageKey = "hg_line_auth";
+
+    function showAuthMessage(message) {
+        const errorMsg = document.getElementById('auth-error-msg');
+        const errorText = document.getElementById('auth-error-text');
+        if (!errorMsg || !errorText) return;
+        errorText.innerText = message;
+        errorMsg.style.display = 'flex';
+    }
+
+    function cleanAuthQuery() {
+        if (window.history && window.history.replaceState) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+    }
+
+    function initAuth() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const authStatus = urlParams.get('nexus_auth');
+        const authGate = document.getElementById('nexus-auth-gate');
+        const mainContent = document.getElementById('main-content');
+
+        let isUnlocked = false;
+
+        try {
+            if (authStatus === 'success') {
+                localStorage.setItem(authStorageKey, 'true');
+                isUnlocked = true;
+                cleanAuthQuery();
+            } else if (authStatus === 'failed_not_friend') {
+                localStorage.removeItem(authStorageKey);
+                isUnlocked = false;
+                showAuthMessage("系統尚未確認您已加入官方好友。請先點「加入官方好友」，完成加入或解除封鎖後，再回來點「我已加入，立即使用」。");
+                cleanAuthQuery();
+            } else if (authStatus === 'cancel') {
+                localStorage.removeItem(authStorageKey);
+                isUnlocked = false;
+                showAuthMessage("您剛剛取消了 LINE 授權。若要使用試算工具，請重新進行 LINE 授權。");
+                cleanAuthQuery();
+            } else if (authStatus === 'error') {
+                localStorage.removeItem(authStorageKey);
+                isUnlocked = false;
+                showAuthMessage("LINE 驗證暫時未完成。請先確認已加入官方好友，再重新驗證一次。");
+                cleanAuthQuery();
+            } else if (window.location.protocol === 'file:') {
+                // 本機測試用：直接開 HTML 檔案時放行，避免測試版卡在授權頁。
+                isUnlocked = true;
+            } else {
+                isUnlocked = localStorage.getItem(authStorageKey) === 'true';
+            }
+        } catch (error) {
+            isUnlocked = false;
+            showAuthMessage("瀏覽器暫時無法儲存驗證狀態，請改用 LINE 內建瀏覽器或 Chrome 重新開啟。");
+        }
+
+        if (isUnlocked) {
+            authGate.style.display = 'none';
+            mainContent.style.display = 'flex'; // 恢復 flex 佈局
+            document.body.style.overflow = 'auto';
+            if (typeof calc === 'function') calc();
+        } else {
+            authGate.style.display = 'flex';
+            mainContent.style.display = 'none';
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    function openOfficialLine() {
+        window.open(officialLineUrl, '_blank');
+    }
+
+    function loginWithLine() {
+        const currentBaseUrl = window.location.origin + window.location.pathname;
+        window.location.href = `${gasAuthUrl}?state=${encodeURIComponent(currentBaseUrl)}`;
+    }
+
+    function verifyAfterFriend() {
+        localStorage.removeItem(authStorageKey);
+        loginWithLine();
+    }
+
+    // 啟動門禁系統
+    document.addEventListener('DOMContentLoaded', initAuth);
+
+    // ==========================================
+    // 🌟 原有核心試算邏輯 (一字未改)
+    // ==========================================
+    const PING_TO_SQM = 3.305785;
+    
+    // UI Elements
+    const ui = {
+        ping: document.getElementById('inPing'),
+        sqm: document.getElementById('outSqm'),
+        type: document.getElementById('inType'),
+        
+        // Common Input
+        bcr: document.getElementById('inBCR'),
+        baseFAR: document.getElementById('inBaseFAR'),
+        txtMaxFootprint: document.getElementById('txtMaxFootprint'),
+
+        // Groups
+        groupDaLou: document.getElementById('groupDaLou'),
+        groupTouTian: document.getElementById('groupTouTian'),
+
+        // Da-Lou Inputs
+        bonusFAR: document.getElementById('inBonusFAR'),
+        transferFAR: document.getElementById('inTransferFAR'),
+        effFactor: document.getElementById('inEffFactor'),
+
+        // Tou-Tian Inputs
+        floors: document.getElementById('inFloors'),
+        touTianEff: document.getElementById('inTouTianEff'),
+        shapeEff: document.getElementById('inShapeEff'),
+
+        // Output
+        outSaleArea: document.getElementById('outSaleArea'),
+        sysEstVal: document.getElementById('sysEstVal'),
+        
+        // KPI & Visuals
+        valEff: document.getElementById('valEff'),
+        valAddOn: document.getElementById('valAddOn'),
+        
+        barBase: document.getElementById('barBase'),
+        barBonus: document.getElementById('barBonus'),
+        barTransfer: document.getElementById('barTransfer'),
+        txtTotalVol: document.getElementById('txtTotalVol'),
+
+        // v4 scenario outputs
+        estLow: document.getElementById('estLow'),
+        estMid: document.getElementById('estMid'),
+        estHigh: document.getElementById('estHigh'),
+        estimateNote: document.getElementById('estimateNote')
+    };
+
+    let calculatedArea = 0;
+
+    function reset() {
+        ui.ping.value = 52;
+        ui.baseFAR.value = 180;
+        ui.bcr.value = 60;
+        ui.floors.value = 4;
+        ui.touTianEff.value = 1.00;
+        ui.shapeEff.value = 100;
+        ui.bonusFAR.value = 20;
+        ui.transferFAR.value = 0;
+        ui.effFactor.value = 1.45;
+        calc();
+    }
+
+    function toggleType() {
+        if(ui.type.value === 'tou-tian') {
+            ui.groupTouTian.style.display = 'block';
+            ui.groupDaLou.style.display = 'none';
+        } else {
+            ui.groupTouTian.style.display = 'none';
+            ui.groupDaLou.style.display = 'block';
+        }
+        calc();
+    }
+
+    function resetToEst() {
+        ui.outSaleArea.value = calculatedArea.toFixed(1);
+        updateKPI();
+    }
+
+    function calc() {
+        if (!ui.ping) return; // 防呆
+        let ping = parseFloat(ui.ping.value) || 0;
+        ui.sqm.value = (ping * PING_TO_SQM).toFixed(2);
+
+        let type = ui.type.value;
+        let bcr = parseFloat(ui.bcr.value) || 0;
+        let base = parseFloat(ui.baseFAR.value) || 0;
+
+        // 顯示最大單層面積
+        let maxFootprint = ping * (bcr / 100);
+        ui.txtMaxFootprint.innerText = maxFootprint.toFixed(1);
+
+        let estArea = 0;
+        let note = '';
+
+        if (type === 'da-lou') {
+            let bonus = parseFloat(ui.bonusFAR.value) || 0;
+            let trans = parseFloat(ui.transferFAR.value) || 0;
+            let factor = parseFloat(ui.effFactor.value) || 1.45;
+
+            let totalVolPercent = base + bonus + trans;
+
+            let total = totalVolPercent || 1;
+            ui.barBase.style.width = (base / total * 100) + "%";
+            ui.barBonus.style.width = (bonus / total * 100) + "%";
+            ui.barTransfer.style.width = (trans / total * 100) + "%";
+            ui.txtTotalVol.innerText = "總核定容積: " + totalVolPercent + "%";
+
+            let totalVolArea = ping * (totalVolPercent / 100);
+            estArea = totalVolArea * factor;
+            note = `大樓估算採「容積樓地板 × 銷坪係數」。若基地狹長、車道/核心筒效率差，建議把銷坪係數降到 1.30~1.40；若含車位或附屬坪數較多，才可往 1.50 以上測。`;
+
+        } else {
+            let floors = parseFloat(ui.floors.value) || 0;
+            let factor = parseFloat(ui.touTianEff.value) || 1.0;
+            let shapeEff = parseFloat(ui.shapeEff.value) || 100;
+
+            ui.barBase.style.width = "100%";
+            ui.barBonus.style.width = "0%";
+            ui.barTransfer.style.width = "0%";
+
+            let footprintBasedArea = maxFootprint * floors;
+            let legalFarCapArea = ping * (base / 100);
+            let controlledBaseArea = Math.min(footprintBasedArea, legalFarCapArea || footprintBasedArea);
+            let controlledBy = (legalFarCapArea > 0 && footprintBasedArea > legalFarCapArea) ? "容積率" : "建蔽率與樓層";
+
+            ui.txtTotalVol.innerText = `透天控制因子：${controlledBy}`;
+            estArea = controlledBaseArea * factor * (shapeEff / 100);
+
+            note = `透天估算已改為保守邏輯：先比對「建蔽率×樓層」與「容積率」何者較小，再乘附屬係數與完整度。這樣比單純用建蔽率×樓層更不容易高估。`;
+        }
+
+        calculatedArea = estArea;
+        ui.sysEstVal.innerText = estArea.toFixed(1);
+        updateScenarioRange(note);
+
+        if(parseFloat(ui.outSaleArea.value) === 0 || isNaN(parseFloat(ui.outSaleArea.value))) {
+            ui.outSaleArea.value = estArea.toFixed(1);
+        }
+
+        updateKPI();
+    }
+
+    function updateScenarioRange(note) {
+        let low = calculatedArea * 0.92;
+        let mid = calculatedArea;
+        let high = calculatedArea * 1.08;
+        if (ui.estLow) ui.estLow.innerText = low.toFixed(1);
+        if (ui.estMid) ui.estMid.innerText = mid.toFixed(1);
+        if (ui.estHigh) ui.estHigh.innerText = high.toFixed(1);
+        if (ui.estimateNote) {
+            ui.estimateNote.innerHTML = `${note}<br><span class="risk-pill"><i class="fas fa-ruler-combined"></i> 建築師排圖前建議抓 ±8%~15% 誤差</span>`;
+        }
+    }
+
+    function updateKPI() {
+        let realArea = parseFloat(ui.outSaleArea.value) || 0;
+        let ping = parseFloat(ui.ping.value) || 0;
+
+        let eff = (ping > 0) ? (realArea / ping) : 0;
+        ui.valEff.innerText = eff.toFixed(2);
+
+        let type = ui.type.value;
+        let baselineSaleArea = 0;
+
+        if (type === 'da-lou') {
+            let base = parseFloat(ui.baseFAR.value) || 0;
+            let factor = parseFloat(ui.effFactor.value) || 1.45;
+            baselineSaleArea = ping * (base / 100) * factor; // 同樣用銷坪口徑，比較才公平
+        } else {
+            let bcr = parseFloat(ui.bcr.value) || 0;
+            let base = parseFloat(ui.baseFAR.value) || 0;
+            let floors = parseFloat(ui.floors.value) || 0;
+            let shapeEff = parseFloat(ui.shapeEff.value) || 100;
+            let maxFootprint = ping * (bcr/100);
+            let footprintBasedArea = maxFootprint * floors;
+            let legalFarCapArea = ping * (base/100);
+            baselineSaleArea = Math.min(footprintBasedArea, legalFarCapArea || footprintBasedArea) * (shapeEff / 100);
+        }
+
+        let added = realArea - baselineSaleArea;
+        ui.valAddOn.innerText = (added > 0 ? "+" : "") + added.toFixed(1) + " 坪";
+    }
+
+    function sendToLine() {
+        let area = ui.ping.value;
+        let saleArea = ui.outSaleArea.value;
+        let type = (ui.type.value === 'tou-tian') ? '透天' : '大樓';
+        
+        let msg = `👋 您好，我剛幫客戶評估了一塊地，想申請進一步的財務分析：\n\n` +
+                  `📍 基地資訊：\n` +
+                  `• 面積：${area} 坪\n` +
+                  `• 規劃：${type}\n` +
+                  `• 預估銷坪：${saleArea} 坪\n` +
+                  `• 系統估算區間：${ui.estLow ? ui.estLow.innerText : "-"} ~ ${ui.estHigh ? ui.estHigh.innerText : "-"} 坪\n\n` +
+                  `客戶想了解：\n` +
+                  `1. 預估營建成本\n` +
+                  `2. 稅後淨利試算\n` +
+                  `請協助安排，謝謝！`;
+
+        let lineUrl = `https://line.me/R/oaMessage/@604gpqef/?${encodeURIComponent(msg)}`;
+        window.open(lineUrl, '_blank');
+    }
+
+    // 🛡️ 防盜拷邏輯
+    (function() {
+        document.addEventListener('contextmenu', function(e) { e.preventDefault(); }, false);
+        document.onkeydown = function(e) {
+            if(e.keyCode == 123) return false;
+            if(e.ctrlKey && e.shiftKey && (e.keyCode == 'I'.charCodeAt(0) || e.keyCode == 'C'.charCodeAt(0) || e.keyCode == 'J'.charCodeAt(0))) return false;
+            if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false;
+        };
+        document.ondragstart = function() { return false; };
+    })();
+</script>
+
+</body>
+</html>
