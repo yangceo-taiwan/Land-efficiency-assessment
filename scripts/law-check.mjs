@@ -9,7 +9,8 @@ const laws=[
  ['F','非都市土地使用管制規則','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0060013'],
  ['T','都市計畫法臺南市施行細則','https://law01.tainan.gov.tw/glrsnewsout/LawContent.aspx?id=GL000655'],
  ['B','臺南市農業區、保護區審查要點','https://law01.tainan.gov.tw/GLRSNEWSOUT/LawContent.aspx?id=GL000316'],
- ['G','農業設施容許使用審查辦法','https://law.moa.gov.tw/LawContent.aspx?id=FL027752']
+ // 農業部網站擋 GitHub 主機，改讀全國法規資料庫的同一部法規
+ ['G','申請農業用地作農業設施容許使用審查辦法','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=M0020022']
 ]
 const read=(f,d)=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch{return d}}
 const state=read('data/law-state.json',{}),reviews=read('data/reviews.json',[])
@@ -36,7 +37,7 @@ for(const [id,name,url] of laws){
 }
 const first=!Object.keys(read('data/law-state.json',{})).length
 const status=changes.length?'有異動待查':failed.length?'部分無法讀取（待查）':first?'建立基準':'無異動'
-const summary=first&&!failed.length?'首次建立 '+checked.length+' 部法規的修正日期基準（'+checked.join('、')+'），下月起自動比對。':changes.length?'本月發現 '+changes.length+' 部法規有修正，請逐一核對條文後更新資料庫。':failed.length?'已查 '+checked.length+' 部法規無異動；'+failed.join('、')+' 本月無法讀取，請手動查核。':'已查 '+checked.length+' 部法規，修正日期與上月相同。'
+const summary=first&&!failed.length?'首次建立 '+checked.length+' 部法規的修正日期基準（'+checked.join('、')+'），下月起自動比對。':changes.length?'本月發現 '+changes.length+' 部法規有修正，請逐一核對條文後更新資料庫。':failed.length?'已查 '+checked.length+' 部法規無異動；'+failed.join('、')+' 本月無法讀取，請手動查核。':'已查 '+checked.length+' 部法規，修正日期與上次查核相同（'+checked.join('、')+'）。'
 const entry={checked:today,status,summary,changes}
 const next=[entry,...reviews.filter(r=>r.checked!==today)].slice(0,36)
 fs.mkdirSync('data',{recursive:true})
